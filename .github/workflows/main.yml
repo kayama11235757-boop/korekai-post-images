@@ -1,0 +1,57 @@
+name: Korekai Image Test
+
+on:
+
+  workflow_dispatch:
+
+permissions:
+
+  contents: write
+
+jobs:
+
+  generate-image:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - uses: actions/checkout@v4
+
+      - name: Install Pillow
+
+        run: pip install pillow
+
+      - name: Generate image
+
+        run: |
+
+          python - <<'PY'
+
+          from PIL import Image, ImageDraw
+
+          img = Image.new("RGB", (1080, 1350), "#F5EFE6")
+
+          draw = ImageDraw.Draw(img)
+
+          draw.rectangle((100, 100, 980, 1250), outline="#222222", width=5)
+
+          draw.text((150, 600), "KOREKAI - TEST", fill="#222222", font_size=80)
+
+          img.save("test-image.png")
+
+          PY
+
+      - name: Save image
+
+        run: |
+
+          git config user.name "korekai-bot"
+
+          git config user.email "korekai-bot@users.noreply.github.com"
+
+          git add test-image.png
+
+          git diff --cached --quiet || git commit -m "Generate test image"
+
+          git push
